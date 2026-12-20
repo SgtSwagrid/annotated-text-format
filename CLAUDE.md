@@ -38,7 +38,8 @@ This is a Scala library that defines a common format for text annotated with typ
 - jsdom has no `adoptedStyleSheets` and no `delegatesFocus`, nor does it move the focus by Tab itself; `Tooltip` copies a sheet's rules where it cannot adopt it, and `Hovering` moves the focus itself.
 - In the scalajs-dom facade, `HTMLElement.ownerDocument` is an `HTMLDocument`, with `activeElement` and `body`, but `Element.ownerDocument` only a `Document`; cast where needed.
 - In Scala.js, reading a JavaScript global that does not exist, as `js.Dynamic.global.CSS` in Node.js, throws; check it first with `js.typeOf(...)`, which compiles to `typeof`.
-- To try the library in another project before a release, `sbt 'set ThisBuild / version := "0.1.0-SNAPSHOT"' publishLocal`, and depend on that version.
+- Cadmus, my own library, is not taken from Maven Central but built from source, by reference (`Dependencies.cadmus` and `cadmusJs`, a `ProjectRef` for each platform's row of the matrix), at the commit `project/sources.properties` pins (`project/Sources.scala`, synced from Scala Config: `sbt bumpSources` moves the pin to Cadmus's newest commit, and `file:../cadmus` pins a checkout). Only the file of the build sbt was started in is read, so a project building this library from source pins Cadmus itself. The POM names whichever version of Cadmus the pinned commit builds, so before a release the pin must be the commit of a release (`makePom` refuses otherwise).
+- Another project of mine uses this library the same way, built from source at a commit of `main` it pins, so it needs no release to try a change: pin it there to a checkout (`SgtSwagrid/annotated-text-format = file:../annotated-text-format`).
 
 ## Instructions
 

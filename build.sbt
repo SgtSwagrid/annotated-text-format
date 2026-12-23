@@ -43,15 +43,19 @@ lazy val `annotated-text-format` = projectMatrix
   .in(file("."))
   .settings(
     sourceDirectory := (ThisBuild / baseDirectory).value / "src",
-    Dependencies.cadmus,
     Dependencies.circe,
     Dependencies.munit,
   )
   .jvmPlatform(
     scalaVersions = Seq(scala3),
-    settings = onJvm,
+    axisValues = Nil,
+    configure = _.dependsOn(Dependencies.cadmus).settings(onJvm),
   )
-  .jsPlatform(scalaVersions = Seq(scala3))
+  .jsPlatform(
+    scalaVersions = Seq(scala3),
+    axisValues = Nil,
+    configure = _.dependsOn(Dependencies.cadmusJs),
+  )
 
 /**
   * The interface to large language models: annotations quoted as a model writes

@@ -8,7 +8,7 @@ object Dependencies:
 
     val circe      = "0.14.17"
     val scalajsDom = "2.8.1"
-    val munit      = "1.3.6"
+    val munit      = "1.3.7"
 
   lazy val circe = libraryDependencies ++= Seq(
     "io.circe" %% "circe-core"   % V.circe,

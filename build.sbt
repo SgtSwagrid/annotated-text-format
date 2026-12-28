@@ -1,8 +1,28 @@
 import IdeSettings.packagePrefix
-import sbt._
-import sbt.Keys._
-import sbtunidoc.BaseUnidocPlugin.autoImport.*
+import org.scalajs.jsenv.nodejs.NodeJSEnv
 import sbtunidoc.ScalaUnidocPlugin
+
+ThisBuild / description :=
+  "A common format for text annotated with typed values, such as corrections and translations."
+
+ThisBuild / homepage :=
+  Some(uri("https://alecdorrington.com/annotated-text-format"))
+
+ThisBuild / organization         := "com.alecdorrington"
+ThisBuild / organizationName     := "Alec Dorrington"
+ThisBuild / organizationHomepage := Some(uri("https://alecdorrington.com"))
+
+ThisBuild / versionScheme := Some("strict")
+
+ThisBuild / licenses :=
+  List("MIT" -> uri("https://opensource.org/licenses/MIT"))
+
+ThisBuild / developers := List(Developer(
+  id = "SgtSwagrid",
+  name = "Alec Dorrington",
+  email = "alecdorrington@gmail.com",
+  url = uri("https://github.com/SgtSwagrid"),
+))
 
 val scala3 = "3.9.0"
 
@@ -20,11 +40,18 @@ ThisBuild / scalacOptions ++= Seq(
   "-Wunused:all",
 )
 
+// Whatever is compiled to JavaScript runs in the Node.js that sbt downloads
+// itself (see `ManagedNode`), never in one on the `PATH`.
+ThisBuild / jsEnv := Def.uncached {
+  val node = ManagedNode.nodeExecutable.value.getAbsolutePath
+  NodeJSEnv(NodeJSEnv.Config().withExecutable(node))
+}
+
 // The DOM module's tests give their documents a DOM through jsdom, from npm.
 Npm.installation
 
 /**
-  * Settings of the JVM's side of each matrix: a workaround for an sbt 2.0.x
+  * Settings of the JVM's side of each matrix: a workaround for an sbt
   * classloader bug where in-process test runs can't see Test-scoped
   * dependencies (NoClassDefFoundError: munit/FunSuite).
   */
@@ -112,6 +139,10 @@ lazy val `annotated-text-format-root` = project
       `annotated-text-format-llm`.js(scala3),
       `annotated-text-format-dom`.js(scala3),
     ),
-    ScalaUnidoc / unidoc / scalacOptions ++=
-      Seq("-project", "Annotated Text Format"),
+    // sbt already names the project to Scaladoc, after its artifact, so that
+    // name is replaced: an option given twice is warned of.
+    ScalaUnidoc / unidoc / scalacOptions ~= { options =>
+      val (before, after) = options.span(_ != "-project")
+      before ++ Seq("-project", "Annotated Text Format") ++ after.drop(2)
+    },
   )

@@ -27,7 +27,7 @@ This is a Scala library that defines a common format for text annotated with typ
 
 - Scala.js may be linked for ECMAScript 2015, so regular expressions must not use lookbehind or `\p{...}`, which it refuses there at run time; whole words are checked in Scala instead (`Words` in `Matching.scala`). Java's `\s` does not match non-breaking spaces, so use `Token.whitespace`.
 - JavaScript writes `20.0` as `20`, so format numbers that go into strings explicitly (as `Colour.faded` does), or the platforms disagree.
-- The DOM tests run in Node.js through jsdom, installed by `npm ci` before them (`project/Npm.scala`). Node.js has no DOM globals, so the DOM code never tests a node's class (`case _: dom.Text`, `isInstanceOf`) nor reads `dom.Node.TEXT_NODE`: it compares `nodeType` with the numbers in `Passage`.
+- The DOM tests run in Node.js through jsdom, installed by `npm ci` before them (`project/Npm.scala`). Both the Node.js and the npm are the ones that sbt downloads (`project/ManagedNode.scala`, synced from Scala Config; `ThisBuild / jsEnv` in `build.sbt`), never ones on the `PATH`, so none need be installed. Node.js has no DOM globals, so the DOM code never tests a node's class (`case _: dom.Text`, `isInstanceOf`) nor reads `dom.Node.TEXT_NODE`: it compares `nodeType` with the numbers in `Passage`.
 - The file tools write `\u00a0` and the like as the characters themselves; write escapes another way (the build's sources hold only visible characters beyond ASCII), and check with a scan for invisible ones.
 - scalafmt turns an `if … then … else` inside a pattern guard into invalid syntax; move the condition into a method.
 - On Windows, if compiling fails with "A required privilege is not held by the client" while backing up a `.sjsir`, delete `target/out/sjs1/*/*/classes` (sbt 2's disk cache links them) and compile again.
@@ -47,8 +47,6 @@ This is a Scala library that defines a common format for text annotated with typ
 
 - When the user asks for help with a compilation or type error, start by running `sbt compile` to see the error for yourself.
   If there are many errors, making it unclear which one the user is referring to, ask them to clarify, and then focus only on that issue.
-- IntelliJ MCP integration is active. When a request seems to implicitly refer to something the user is looking at, always check
-  `mcp__ide__getDiagnostics` first to see which file(s) are open and get associated diagnostics (errors, warnings, and info hints with line numbers).
 
 #### Testing
 
